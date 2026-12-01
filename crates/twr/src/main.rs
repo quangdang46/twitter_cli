@@ -4404,7 +4404,12 @@ async fn run_post_write(
         .query_id(graphql_op)
         .map(|r| r.query_id)
         .unwrap_or_default();
-    let url = format!("https://x.com/i/api/graphql/{qid}/{graphql_op}");
+    let path = format!("/i/api/graphql/{qid}/{graphql_op}");
+    let url = format!("https://x.com{path}");
+    // CreateTweet is a gated op: X silently drops it (HTTP 200, no rest_id)
+    // without a transaction id. ensure_tx is a no-op for ungated ops.
+    ctx.ensure_tx(graphql_op).await;
+    let tid = ctx.proof_for(graphql_op, "POST", &path);
     let headers = twr_client::build_headers(&twr_client::HeaderInput {
         creds: &ctx.creds,
         method: "POST",
@@ -4412,7 +4417,7 @@ async fn run_post_write(
         chrome_major: &ctx.chrome_major,
         user_agent: ctx.user_agent.as_deref(),
         locale: &ctx.locale,
-        transaction_id: None,
+        transaction_id: tid.as_deref(),
     });
     let refs: Vec<(&str, &str)> = headers
         .iter()
