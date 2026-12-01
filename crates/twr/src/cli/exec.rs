@@ -560,8 +560,8 @@ pub struct EngagePost {
 }
 
 /// POST one GraphQL engagement mutation (like / bookmark / retweet / pin …).
-/// Gated ops (`CreateBookmark`, `DeleteBookmark`) carry a freshly minted
-/// `x-client-transaction-id`; X answers them 404 without it. X also 404'd
+/// Gated ops (`CreateBookmark`, `DeleteBookmark`, `CreateRetweet`) carry a
+/// freshly minted `x-client-transaction-id`; X answers them 404 without it. X also 404'd
 /// 1 of 4 live requests that did carry one (2026-10-20), and a cached key
 /// that went stale presumably does the same (not observed), so a gated 404
 /// is resent once with a new id (and re-derived ingredients when the old

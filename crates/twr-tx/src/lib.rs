@@ -35,15 +35,20 @@ pub use frames::extract_frame_paths;
 /// agentic-x reference; CreateBookmark answered 404 without it and 200 with
 /// it on 2026-10-20 (issue #3), and DeleteBookmark is gated on the
 /// assumption that the pair shares the wall (not probed on its own).
+/// CreateTweet and CreateRetweet joined on 2026-12-01: without the header,
+/// CreateRetweet answered HTTP 404 and CreateTweet answered HTTP 200 with no
+/// `rest_id` (nothing was posted); with it both succeeded.
 /// Everything else answers 200 without it and must not
 /// be sent one — attaching it to an ungated op is one more thing that can
 /// break for no benefit.
-pub const GATED_OPS: [&str; 5] = [
+pub const GATED_OPS: [&str; 7] = [
     "SearchTimeline",
     "UserTweetsAndReplies",
     "Followers",
     "CreateBookmark",
     "DeleteBookmark",
+    "CreateTweet",
+    "CreateRetweet",
 ];
 
 const ADDITIONAL_RANDOM_NUMBER: u8 = 3;
@@ -610,6 +615,8 @@ mod tests {
                 "Followers",
                 "CreateBookmark",
                 "DeleteBookmark",
+                "CreateTweet",
+                "CreateRetweet",
             ]
         );
     }
